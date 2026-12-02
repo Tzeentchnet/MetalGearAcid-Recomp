@@ -3,7 +3,7 @@
 [runtime]
 repository = "https://github.com/Tzeentchnet/psp-recomp.git"
 branch = "main"
-commit = "43ac944432dae333cefc700c746b80ebcbdb19a4"
+commit = "2ead3e386503fa61fe01e9182a70d995b1b6e45d"
 
 [disc]
 id = "ULUS10006"
