@@ -112,3 +112,23 @@ base = 0x09b6c600
 sha1 = "9dfc231f933ef0d508ad7763f74fb6d857581e66"
 runtime_jal = true
 verify_runtime_code = true
+
+[[native_module]]
+id = "stage_pic_story_st00"
+file = "PSP_GAME/USRDIR/stage/pic_story_st00/pic_story_st00.prx"
+runtime_path = "disc0:/sce_lbn0x114e0_size0x14bda"
+prefix = "mga_stage_pic_story_st00"
+base = 0x09b43c00
+sha1 = "c5388344e6d0115e72538b22cd1418b4452788fc"
+runtime_jal = true
+verify_runtime_code = true
+
+[[native_module]]
+id = "stage_intermission"
+file = "PSP_GAME/USRDIR/stage/intermission/intermission.prx"
+runtime_path = "disc0:/sce_lbn0x11220_size0x1fbd9"
+prefix = "mga_stage_intermission"
+base = 0x09b43c00
+sha1 = "3c29e3c4283035be9bc18a7827108f3d37e8662e"
+runtime_jal = true
+verify_runtime_code = true

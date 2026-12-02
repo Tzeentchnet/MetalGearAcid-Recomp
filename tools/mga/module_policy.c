@@ -10,6 +10,8 @@ extern const SrDispatchTable mga_stage_title_dispatch_table;
 extern const SrDispatchTable mga_stage_prologue_dispatch_table;
 extern const SrDispatchTable mga_stage_st00_dispatch_table;
 extern const SrDispatchTable mga_stage_st01_dispatch_table;
+extern const SrDispatchTable mga_stage_pic_story_st00_dispatch_table;
+extern const SrDispatchTable mga_stage_intermission_dispatch_table;
 
 static const SrModulePolicyEntry s_mga_modules[] = {
     {
@@ -123,6 +125,22 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         SR_MODULE_GUEST,
         0x09b6c600u,
         &mga_stage_st01_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x114e0_size0x14bda",
+        "mgp_stage",
+        "c5388344e6d0115e72538b22cd1418b4452788fc",
+        SR_MODULE_GUEST,
+        0x09b43c00u,
+        &mga_stage_pic_story_st00_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x11220_size0x1fbd9",
+        "mgp_stage",
+        "3c29e3c4283035be9bc18a7827108f3d37e8662e",
+        SR_MODULE_GUEST,
+        0x09b43c00u,
+        &mga_stage_intermission_dispatch_table,
     },
 };
 
