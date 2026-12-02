@@ -1426,6 +1426,34 @@ temporary catalog lacked the original PPSSPP source revision required for
 publication, so it remains local validation evidence rather than a public
 catalog update.
 
+### MGA-F-063 - Every stage overlay now has a native table
+
+A player report of a loud audio glitch showed `pic_story_st00` (`0x10000`)
+and `intermission` (`0x18a00`) loading without native tables, so each ran
+entirely in the interpreter. MGA-F-057 showed that a fully interpreted stage
+can multiply wall time, which starves the blocking audio producer
+(MGA-F-047).
+
+All 44 stage PRXs on the disc now have `[[native_module]]` entries. An
+overlay's load base depends on what is resident: `st00` and
+`pic_story_st00` load at `0x09b43c00` before `intermission` exists, and
+`intermission` itself loads there; `st01`, loaded from the intermission map,
+loads at `0x09b6c600`. Only `pic_story_st00`, `intermission`, and the
+existing five stages have live-confirmed bases. The rest are assigned by
+analogy:
+
+| Stages | Assumed base |
+|---|---|
+| `st02a`-`st11f6` missions | `0x09b6c600` |
+| `a01`-`a03`, `com`, `lobby`, `ending`, `epilogue`, `lastsave`, `suspsave`, `*_demo` | `0x09b43c00` |
+
+The runtime previously refused to load a policy-matched module at an
+unexpected base. It now selects the policy entry for the actual base when
+one exists (one path/SHA-1 may list several bases) and otherwise logs
+`no native table for mgp_stage at 0x...; running interpreted` and loads the
+module through the interpreter. A wrong assumption therefore costs only
+speed. Any such log line gives the base to add.
+
 ## Ranked improvement opportunities
 
 | Rank | Priority | Opportunity | Evidence | Confidence | Disposition |
