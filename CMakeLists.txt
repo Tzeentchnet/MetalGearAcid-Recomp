@@ -8,6 +8,15 @@ set(PSP_RECOMP_DIR "${CMAKE_SOURCE_DIR}/external/psp-recomp" CACHE PATH
 
 option(MGA_RUNTIME_ONLY "Compile the runtime without generated game code" OFF)
 option(MGA_ENABLE_INSTRUCTION_TRACE "Keep instruction trace hooks" OFF)
+option(MGA_GENERATED_MIN_SIZE
+       "Compile generated game code with -Oz (about 40% smaller)" ON)
+if(MGA_GENERATED_MIN_SIZE)
+  set(MGA_GENERATED_OPT_MSVC "/O1;/clang:-Oz")
+  set(MGA_GENERATED_OPT_GNU "-Oz")
+else()
+  set(MGA_GENERATED_OPT_MSVC "/O1")
+  set(MGA_GENERATED_OPT_GNU "-O1")
+endif()
 set(MGA_HARDWARE_DEFAULT ON)
 if(MGA_RUNTIME_ONLY)
   set(MGA_HARDWARE_DEFAULT OFF)
@@ -122,10 +131,10 @@ if(NOT MGA_RUNTIME_ONLY)
     "SR_ENABLE_INSTRUCTION_TRACE=$<BOOL:${MGA_ENABLE_INSTRUCTION_TRACE}>")
   if(CMAKE_C_SIMULATE_ID STREQUAL "MSVC")
     target_compile_options(mga_game PRIVATE /W3 ${MGA_FP_FLAGS}
-      "$<$<CONFIG:Release>:/O1>")
+      "$<$<CONFIG:Release>:${MGA_GENERATED_OPT_MSVC}>")
   else()
     target_compile_options(mga_game PRIVATE -Wall -Wno-unused-label
-      ${MGA_FP_FLAGS} "$<$<CONFIG:Release>:-O1>")
+      ${MGA_FP_FLAGS} "$<$<CONFIG:Release>:${MGA_GENERATED_OPT_GNU}>")
   endif()
 
   function(mga_add_native_module target module_id prefix)
@@ -147,10 +156,10 @@ if(NOT MGA_RUNTIME_ONLY)
       "SR_ENABLE_INSTRUCTION_TRACE=$<BOOL:${MGA_ENABLE_INSTRUCTION_TRACE}>")
     if(CMAKE_C_SIMULATE_ID STREQUAL "MSVC")
       target_compile_options(${target} PRIVATE /W3 ${MGA_FP_FLAGS}
-        "$<$<CONFIG:Release>:/O1>")
+        "$<$<CONFIG:Release>:${MGA_GENERATED_OPT_MSVC}>")
     else()
       target_compile_options(${target} PRIVATE -Wall -Wno-unused-label
-        ${MGA_FP_FLAGS} "$<$<CONFIG:Release>:-O1>")
+        ${MGA_FP_FLAGS} "$<$<CONFIG:Release>:${MGA_GENERATED_OPT_GNU}>")
     endif()
   endfunction()
 
@@ -174,19 +183,35 @@ if(NOT MGA_RUNTIME_ONLY)
   mga_add_native_module(
     mga_stage_a01 stage_a01 mga_stage_a01)
   mga_add_native_module(
+    mga_stage_a01_hi stage_a01_hi mga_stage_a01_hi)
+  mga_add_native_module(
     mga_stage_a02 stage_a02 mga_stage_a02)
+  mga_add_native_module(
+    mga_stage_a02_hi stage_a02_hi mga_stage_a02_hi)
   mga_add_native_module(
     mga_stage_a03 stage_a03 mga_stage_a03)
   mga_add_native_module(
+    mga_stage_a03_hi stage_a03_hi mga_stage_a03_hi)
+  mga_add_native_module(
     mga_stage_com stage_com mga_stage_com)
+  mga_add_native_module(
+    mga_stage_com_hi stage_com_hi mga_stage_com_hi)
   mga_add_native_module(
     mga_stage_ending stage_ending mga_stage_ending)
   mga_add_native_module(
+    mga_stage_ending_hi stage_ending_hi mga_stage_ending_hi)
+  mga_add_native_module(
     mga_stage_epilogue stage_epilogue mga_stage_epilogue)
+  mga_add_native_module(
+    mga_stage_epilogue_hi stage_epilogue_hi mga_stage_epilogue_hi)
   mga_add_native_module(
     mga_stage_lastsave stage_lastsave mga_stage_lastsave)
   mga_add_native_module(
+    mga_stage_lastsave_hi stage_lastsave_hi mga_stage_lastsave_hi)
+  mga_add_native_module(
     mga_stage_lobby stage_lobby mga_stage_lobby)
+  mga_add_native_module(
+    mga_stage_lobby_hi stage_lobby_hi mga_stage_lobby_hi)
   mga_add_native_module(
     mga_stage_st02a stage_st02a mga_stage_st02a)
   mga_add_native_module(
@@ -199,6 +224,8 @@ if(NOT MGA_RUNTIME_ONLY)
     mga_stage_st04 stage_st04 mga_stage_st04)
   mga_add_native_module(
     mga_stage_st05_demo stage_st05_demo mga_stage_st05_demo)
+  mga_add_native_module(
+    mga_stage_st05_demo_hi stage_st05_demo_hi mga_stage_st05_demo_hi)
   mga_add_native_module(
     mga_stage_st05b stage_st05b mga_stage_st05b)
   mga_add_native_module(
@@ -218,6 +245,8 @@ if(NOT MGA_RUNTIME_ONLY)
   mga_add_native_module(
     mga_stage_st09f1_demo stage_st09f1_demo mga_stage_st09f1_demo)
   mga_add_native_module(
+    mga_stage_st09f1_demo_hi stage_st09f1_demo_hi mga_stage_st09f1_demo_hi)
+  mga_add_native_module(
     mga_stage_st09f2 stage_st09f2 mga_stage_st09f2)
   mga_add_native_module(
     mga_stage_st09f3 stage_st09f3 mga_stage_st09f3)
@@ -229,6 +258,8 @@ if(NOT MGA_RUNTIME_ONLY)
     mga_stage_st09f6 stage_st09f6 mga_stage_st09f6)
   mga_add_native_module(
     mga_stage_st09f6_demo stage_st09f6_demo mga_stage_st09f6_demo)
+  mga_add_native_module(
+    mga_stage_st09f6_demo_hi stage_st09f6_demo_hi mga_stage_st09f6_demo_hi)
   mga_add_native_module(
     mga_stage_st10 stage_st10 mga_stage_st10)
   mga_add_native_module(
@@ -245,6 +276,8 @@ if(NOT MGA_RUNTIME_ONLY)
     mga_stage_st11f6 stage_st11f6 mga_stage_st11f6)
   mga_add_native_module(
     mga_stage_suspsave stage_suspsave mga_stage_suspsave)
+  mga_add_native_module(
+    mga_stage_suspsave_hi stage_suspsave_hi mga_stage_suspsave_hi)
 endif()
 
 set(RT "${PSP_RECOMP_DIR}/src/rt")
@@ -416,6 +449,18 @@ target_link_libraries(mga_driver PRIVATE
   mga_stage_st11f1 mga_stage_st11f2 mga_stage_st11f3
   mga_stage_st11f4 mga_stage_st11f5 mga_stage_st11f6
   mga_stage_suspsave
+  mga_stage_a01_hi
+  mga_stage_a02_hi
+  mga_stage_a03_hi
+  mga_stage_com_hi
+  mga_stage_lobby_hi
+  mga_stage_ending_hi
+  mga_stage_epilogue_hi
+  mga_stage_lastsave_hi
+  mga_stage_suspsave_hi
+  mga_stage_st05_demo_hi
+  mga_stage_st09f1_demo_hi
+  mga_stage_st09f6_demo_hi
   mga_at3 mga_savedata_crypto
   mfplat mfuuid gdi32 user32 dinput8 dxguid ole32 winmm xaudio2 bcrypt)
 if(MGA_ENABLE_D3D12)

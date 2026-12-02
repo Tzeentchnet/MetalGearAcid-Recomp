@@ -1435,24 +1435,51 @@ can multiply wall time, which starves the blocking audio producer
 (MGA-F-047).
 
 All 44 stage PRXs on the disc now have `[[native_module]]` entries. An
-overlay's load base depends on what is resident: `st00` and
-`pic_story_st00` load at `0x09b43c00` before `intermission` exists, and
-`intermission` itself loads there; `st01`, loaded from the intermission map,
-loads at `0x09b6c600`. Only `pic_story_st00`, `intermission`, and the
-existing five stages have live-confirmed bases. The rest are assigned by
-analogy:
+overlay's load base depends on what is resident. `intermission` loads at
+`0x09b43c00`, the game then allocates a `0x10000` block at `0x09b5c600`, and
+any overlay loaded while both stay resident lands at `0x09b6c600`. Overlays
+loaded without `intermission` (`init`, `title`, `prologue`, `st00`,
+`pic_story_st00`) land at `0x09b43c00`.
 
-| Stages | Assumed base |
-|---|---|
-| `st02a`-`st11f6` missions | `0x09b6c600` |
-| `a01`-`a03`, `com`, `lobby`, `ending`, `epilogue`, `lastsave`, `suspsave`, `*_demo` | `0x09b43c00` |
+GameFAQs save #7487 (two `ULUS10006` completion saves, Extreme, cleared two
+and three times) loads to the map with the cursor on STAGE 12 "Outside FAR".
+Confirming it loads `st10` at `0x09b6c600` natively, matching `st01`.
+
+| Stages | Base | Evidence |
+|---|---|---|
+| `init`, `title`, `prologue`, `st00`, `pic_story_st00`, `intermission` | `0x09b43c00` | Live logs |
+| `st01`, `st10` | `0x09b6c600` | Live logs |
+| Other `st02a`-`st11f6` missions | `0x09b6c600` | Same map-select path as `st01`/`st10` |
+| `a01`-`a03`, `com`, `lobby`, `ending`, `epilogue`, `lastsave`, `suspsave`, `*_demo` | both | Not reachable from the map; a table is generated for each base (`*_hi` = `0x09b6c600`) |
 
 The runtime previously refused to load a policy-matched module at an
-unexpected base. It now selects the policy entry for the actual base when
-one exists (one path/SHA-1 may list several bases) and otherwise logs
+unexpected base. It now selects the policy entry for the actual base (one
+path/SHA-1 may list several bases) and otherwise logs
 `no native table for mgp_stage at 0x...; running interpreted` and loads the
-module through the interpreter. A wrong assumption therefore costs only
-speed. Any such log line gives the base to add.
+module through the interpreter. A wrong base therefore costs only speed, and
+the log line gives the base to add.
+
+### MGA-F-064 - `-Oz` cuts generated code by 43% without a slowdown
+
+Adding the 37 overlays grew `mga.exe` from 93 MB to 268 MB. `.text` was
+265 MB of it; there is no debug information. Every module expands
+40-48x from MIPS to x64 (the main game's 1.2 MB of MIPS becomes 59 MB), so
+the new stages were not unusually large. Per-instruction runtime-code
+verification is about 12% of a stage (`st11f6`: 11.2 MB verified, 9.8 MB
+without); the rest is inlined guest memory access and register traffic.
+
+`MGA_GENERATED_MIN_SIZE` (default ON) compiles generated code with
+`/O1 /clang:-Oz` instead of `/O1` (`-Os`):
+
+| Build | `mga.exe` | Unthrottled STAGE 12 route |
+|---|---:|---:|
+| `/O1` | 268 MB | 19.4-21.8 s |
+| `-Oz` | 153 MB | 10.7-12.6 s |
+
+Four captures across intermission, the stage load, and the mission briefing
+are byte-identical between the two builds. The `/O1` and `-Oz` timings come
+from separate builds and sessions, so treat the speedup as approximate; the
+smaller code plausibly helps instruction-cache behavior.
 
 ## Ranked improvement opportunities
 

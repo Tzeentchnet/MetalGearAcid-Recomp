@@ -13,19 +13,28 @@ extern const SrDispatchTable mga_stage_st01_dispatch_table;
 extern const SrDispatchTable mga_stage_pic_story_st00_dispatch_table;
 extern const SrDispatchTable mga_stage_intermission_dispatch_table;
 extern const SrDispatchTable mga_stage_a01_dispatch_table;
+extern const SrDispatchTable mga_stage_a01_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_a02_dispatch_table;
+extern const SrDispatchTable mga_stage_a02_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_a03_dispatch_table;
+extern const SrDispatchTable mga_stage_a03_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_com_dispatch_table;
+extern const SrDispatchTable mga_stage_com_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_ending_dispatch_table;
+extern const SrDispatchTable mga_stage_ending_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_epilogue_dispatch_table;
+extern const SrDispatchTable mga_stage_epilogue_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_lastsave_dispatch_table;
+extern const SrDispatchTable mga_stage_lastsave_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_lobby_dispatch_table;
+extern const SrDispatchTable mga_stage_lobby_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_st02a_dispatch_table;
 extern const SrDispatchTable mga_stage_st02b_dispatch_table;
 extern const SrDispatchTable mga_stage_st03f1_dispatch_table;
 extern const SrDispatchTable mga_stage_st03f2_dispatch_table;
 extern const SrDispatchTable mga_stage_st04_dispatch_table;
 extern const SrDispatchTable mga_stage_st05_demo_dispatch_table;
+extern const SrDispatchTable mga_stage_st05_demo_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_st05b_dispatch_table;
 extern const SrDispatchTable mga_stage_st05f1_dispatch_table;
 extern const SrDispatchTable mga_stage_st05f2_dispatch_table;
@@ -35,12 +44,14 @@ extern const SrDispatchTable mga_stage_st07fb1_dispatch_table;
 extern const SrDispatchTable mga_stage_st08_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f1_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f1_demo_dispatch_table;
+extern const SrDispatchTable mga_stage_st09f1_demo_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f2_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f3_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f4_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f5_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f6_dispatch_table;
 extern const SrDispatchTable mga_stage_st09f6_demo_dispatch_table;
+extern const SrDispatchTable mga_stage_st09f6_demo_hi_dispatch_table;
 extern const SrDispatchTable mga_stage_st10_dispatch_table;
 extern const SrDispatchTable mga_stage_st11f1_dispatch_table;
 extern const SrDispatchTable mga_stage_st11f2_dispatch_table;
@@ -49,6 +60,7 @@ extern const SrDispatchTable mga_stage_st11f4_dispatch_table;
 extern const SrDispatchTable mga_stage_st11f5_dispatch_table;
 extern const SrDispatchTable mga_stage_st11f6_dispatch_table;
 extern const SrDispatchTable mga_stage_suspsave_dispatch_table;
+extern const SrDispatchTable mga_stage_suspsave_hi_dispatch_table;
 
 static const SrModulePolicyEntry s_mga_modules[] = {
     {
@@ -188,12 +200,28 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         &mga_stage_a01_dispatch_table,
     },
     {
+        "disc0:/sce_lbn0xf500_size0x2e25c",
+        "mgp_stage",
+        "20141d60264fda864013fb3cdd2b4026ffd8cad3",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_a01_hi_dispatch_table,
+    },
+    {
         "disc0:/sce_lbn0xf7f0_size0x37d11",
         "mgp_stage",
         "7e777ded463f5fb07039c04f23cb98bc26f2c909",
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_a02_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0xf7f0_size0x37d11",
+        "mgp_stage",
+        "7e777ded463f5fb07039c04f23cb98bc26f2c909",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_a02_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0xfbe0_size0x27cf6",
@@ -204,12 +232,28 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         &mga_stage_a03_dispatch_table,
     },
     {
+        "disc0:/sce_lbn0xfbe0_size0x27cf6",
+        "mgp_stage",
+        "a1b8672cca083ded0e66f9af588ae392ce713e0a",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_a03_hi_dispatch_table,
+    },
+    {
         "disc0:/sce_lbn0xfe20_size0x22bbc",
         "mgp_stage",
         "71351dc4f60254f7c51330b346fd2d9ebb3de606",
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_com_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0xfe20_size0x22bbc",
+        "mgp_stage",
+        "71351dc4f60254f7c51330b346fd2d9ebb3de606",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_com_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0x103f0_size0x19e69",
@@ -220,12 +264,28 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         &mga_stage_ending_dispatch_table,
     },
     {
+        "disc0:/sce_lbn0x103f0_size0x19e69",
+        "mgp_stage",
+        "2c62bcc9d3ba66ed106cf025ce0e1146f7dd4bd9",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_ending_hi_dispatch_table,
+    },
+    {
         "disc0:/sce_lbn0x107d0_size0x1b474",
         "mgp_stage",
         "a4f7043a7719cec831902683027afc04a4b598ed",
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_epilogue_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x107d0_size0x1b474",
+        "mgp_stage",
+        "a4f7043a7719cec831902683027afc04a4b598ed",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_epilogue_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0x11390_size0x13814",
@@ -236,12 +296,28 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         &mga_stage_lastsave_dispatch_table,
     },
     {
+        "disc0:/sce_lbn0x11390_size0x13814",
+        "mgp_stage",
+        "3e85ed00497c6082eefb9533ab286f6810c0b137",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_lastsave_hi_dispatch_table,
+    },
+    {
         "disc0:/sce_lbn0x11430_size0x6bae",
         "mgp_stage",
         "a4c6cab64bf000d7feb672b0819a3fe764dfe159",
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_lobby_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x11430_size0x6bae",
+        "mgp_stage",
+        "a4c6cab64bf000d7feb672b0819a3fe764dfe159",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_lobby_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0x12100_size0x2bdbf",
@@ -290,6 +366,14 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_st05_demo_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x13900_size0x20ba5",
+        "mgp_stage",
+        "cfda8086d8eb5bf1e90199904b92d2446dcc2254",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_st05_demo_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0x13060_size0x35fe5",
@@ -364,6 +448,14 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         &mga_stage_st09f1_demo_dispatch_table,
     },
     {
+        "disc0:/sce_lbn0x14dd0_size0x1ab4d",
+        "mgp_stage",
+        "77ed2af28d92a58e180d9835faf9290fdfce0bc9",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_st09f1_demo_hi_dispatch_table,
+    },
+    {
         "disc0:/sce_lbn0x151e0_size0x2a8e3",
         "mgp_stage",
         "df135d477f493a2feaae667018a232c59a6624d6",
@@ -410,6 +502,14 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_st09f6_demo_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x15ec0_size0x1ad8b",
+        "mgp_stage",
+        "fdd75e9f57de9038c05474f130c104618bfb1cc8",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_st09f6_demo_hi_dispatch_table,
     },
     {
         "disc0:/sce_lbn0x16220_size0x2c2a7",
@@ -474,6 +574,14 @@ static const SrModulePolicyEntry s_mga_modules[] = {
         SR_MODULE_GUEST,
         0x09b43c00u,
         &mga_stage_suspsave_dispatch_table,
+    },
+    {
+        "disc0:/sce_lbn0x17760_size0x475a",
+        "mgp_stage",
+        "b19e0133955825fc3c824c8e56659e87bf38062c",
+        SR_MODULE_GUEST,
+        0x09b6c600u,
+        &mga_stage_suspsave_hi_dispatch_table,
     },
 };
 
