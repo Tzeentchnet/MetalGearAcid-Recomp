@@ -529,6 +529,108 @@ class InstallerTests(unittest.TestCase):
             cmake_dir = install.ensure_sdl3(self.root)
         self.assertTrue((cmake_dir / "SDL3Config.cmake").is_file())
 
+    def _vs_installer_command(self, instance, code=0):
+        """The command install_build_tools runs for an installed product."""
+        commands = []
+
+        def run_elevated(command):
+            commands.append(command)
+            return code
+
+        with (
+            mock.patch.object(install.os, "name", "nt"),
+            mock.patch.object(
+                install, "find_visual_studio_instance", return_value=instance
+            ),
+            mock.patch.object(install, "download_file"),
+            mock.patch.object(install, "verify_microsoft_signature"),
+            mock.patch.object(install, "run_elevated", run_elevated),
+            mock.patch("builtins.print"),
+        ):
+            install.install_build_tools(
+                self.root, {"ProgramFiles(x86)": str(self.root)}
+            )
+        self.assertEqual(len(commands), 1)
+        return commands[0]
+
+    def test_build_tools_are_added_to_an_installed_visual_studio(self):
+        path = self.root / "Community"
+        command = self._vs_installer_command(
+            (path, "Microsoft.VisualStudio.Product.Community")
+        )
+        self.assertEqual(Path(command[0]).name, "setup.exe")
+        self.assertEqual(
+            command[1:4], ["modify", "--installPath", str(path)]
+        )
+        # setup.exe exits with code 87 when it is given --wait.
+        self.assertNotIn("--wait", command)
+        self.assertIn("--passive", command)
+        self.assertIn(
+            "Microsoft.VisualStudio.Workload.NativeDesktop", command
+        )
+        self.assertNotIn("Microsoft.VisualStudio.Workload.VCTools", command)
+        for component in install.VS_COMPONENTS:
+            self.assertEqual(command[command.index(component) - 1], "--add")
+
+        command = self._vs_installer_command(
+            (path, install.VS_BUILD_TOOLS_PRODUCT)
+        )
+        self.assertIn("Microsoft.VisualStudio.Workload.VCTools", command)
+
+    def test_build_tools_are_installed_with_the_bootstrapper(self):
+        command = self._vs_installer_command(None)
+        self.assertEqual(Path(command[0]).name, "vs_BuildTools.exe")
+        self.assertNotIn("modify", command)
+        self.assertIn("--wait", command)
+        self.assertIn("Microsoft.VisualStudio.Workload.VCTools", command)
+
+    def test_visual_studio_installer_failure_is_reported(self):
+        self._vs_installer_command(None, code=3010)
+        with self.assertRaisesRegex(install.InstallError, "code 1602"):
+            self._vs_installer_command(None, code=1602)
+
+    def test_visual_studio_instance_comes_from_vswhere(self):
+        env = {"ProgramFiles(x86)": str(self.root)}
+        self.assertIsNone(install.find_visual_studio_instance(env))
+        vswhere = (
+            self.root / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+        )
+        vswhere.parent.mkdir(parents=True)
+        vswhere.write_bytes(b"")
+        found = (
+            '[{"installationPath": "C:\\\\VS", "productId": "Product"}]'
+        )
+        for output, expected in (
+            (found, (Path("C:\\VS"), "Product")),
+            ("[]", None),
+            ("", None),
+        ):
+            with mock.patch.object(
+                install.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0, stdout=output),
+            ):
+                self.assertEqual(
+                    install.find_visual_studio_instance(env), expected
+                )
+
+    @unittest.skipUnless(sys.platform == "win32", "uses the Windows shell")
+    def test_run_elevated_waits_and_returns_the_exit_code(self):
+        # The "open" verb starts the program the same way without asking for
+        # permission.
+        output = self.root / "with a space.txt"
+        script = (
+            "import sys, time; time.sleep(1); "
+            "open(sys.argv[1], 'w').close(); sys.exit(87)"
+        )
+        code = install.run_elevated(
+            [sys.executable, "-c", script, str(output)], verb="open"
+        )
+        self.assertEqual(code, 87)
+        self.assertTrue(output.is_file())
+        with self.assertRaises(OSError):
+            install.run_elevated([str(self.root / "missing.exe")], verb="open")
+
 
 if __name__ == "__main__":
     unittest.main()
