@@ -37,9 +37,10 @@ git clone --recurse-submodules `
 ```
 
 The parent tracks the maintained `Tzeentchnet/psp-recomp` `main` branch and
-pins commit `2d3a966` (current `main`, with the SMAA, performance-stats and
+pins commit `28e7c5a` (current `main`, with the SMAA, performance-stats and
 cross-platform runtime work, the interpreter `CACHE` fix, a safe start when
-`graphics.ini` or `input.ini` is invalid, and `sceKernelReleaseWaitThread`).
+`graphics.ini` or `input.ini` is invalid, `sceKernelReleaseWaitThread`, and
+nearest filtering that reads the texel under the pixel centre).
 The legacy `kzl` branch remains available for compatibility.
 
 ## Documentation
