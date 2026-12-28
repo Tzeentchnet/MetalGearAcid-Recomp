@@ -40,8 +40,8 @@ SDL3_SHA256 = (
     "1ec3009655ee37b1f73e52b3b120acc5afd8abaf9532f3303b1bf1dfe91b5969"
 )
 VS_BOOTSTRAPPER_URL = "https://aka.ms/vs/17/release/vs_BuildTools.exe"
+VS_BUILD_TOOLS_PRODUCT = "Microsoft.VisualStudio.Product.BuildTools"
 VS_COMPONENTS = (
-    "Microsoft.VisualStudio.Workload.VCTools",
     "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
     "Microsoft.VisualStudio.Component.VC.CMake.Project",
     "Microsoft.VisualStudio.Component.VC.Llvm.Clang",
@@ -957,8 +957,10 @@ def ensure_sdl3(root: Path) -> Path:
 # --- Visual Studio Build Tools ----------------------------------------------
 
 
-def find_visual_studio_instance(env: Mapping[str, str]) -> Path | None:
-    """Any Visual Studio 2022 instance, with or without the C++ tools."""
+def find_visual_studio_instance(
+    env: Mapping[str, str],
+) -> tuple[Path, str] | None:
+    """Path and product ID of a Visual Studio 2022, with or without C++."""
     program_files_x86 = env_value(env, "ProgramFiles(x86)")
     if not program_files_x86:
         return None
@@ -973,15 +975,31 @@ def find_visual_studio_instance(env: Mapping[str, str]) -> Path | None:
     result = subprocess.run(
         [
             str(vswhere), "-latest", "-products", "*",
-            "-version", "[17.0,18.0)", "-property", "installationPath",
+            "-version", "[17.0,18.0)", "-format", "json", "-utf8",
         ],
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
-        text=True,
+        encoding="utf-8",
     )
-    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-    return Path(lines[-1]) if result.returncode == 0 and lines else None
+    if result.returncode:
+        return None
+    try:
+        instance = json.loads(result.stdout)[0]
+        return Path(instance["installationPath"]), instance["productId"]
+    except (ValueError, LookupError, TypeError):
+        return None
+
+
+def vs_component_arguments(product: str) -> list[str]:
+    """The --add arguments; the C++ workload's ID depends on the product."""
+    workload = (
+        "Microsoft.VisualStudio.Workload.VCTools"
+        if product == VS_BUILD_TOOLS_PRODUCT
+        else "Microsoft.VisualStudio.Workload.NativeDesktop"
+    )
+    return [argument for component in (workload, *VS_COMPONENTS)
+            for argument in ("--add", component)]
 
 
 def verify_microsoft_signature(path: Path) -> None:
@@ -1009,31 +1027,115 @@ def install_build_tools(root: Path, env: Mapping[str, str]) -> None:
     """Install, or add the missing components to, Visual Studio 2022."""
     if os.name != "nt":
         raise InstallError("Build Tools can be installed on Windows only")
-    adds = [argument for component in VS_COMPONENTS
-            for argument in ("--add", component)]
-    flags = ["--passive", "--wait", "--norestart", "--includeRecommended"]
+    flags = ["--passive", "--norestart", "--includeRecommended"]
     instance = find_visual_studio_instance(env)
     if instance is not None:
+        path, product = instance
         installer = (
             Path(env_value(env, "ProgramFiles(x86)"))
             / "Microsoft Visual Studio"
             / "Installer"
             / "setup.exe"
         )
-        command = [str(installer), "modify", "--installPath", str(instance),
-                   *adds, *flags]
-        print(f"Adding the C++ and Clang tools to {instance}")
-    else:
-        with tempfile.TemporaryDirectory() as temporary:
-            bootstrapper = Path(temporary) / "vs_BuildTools.exe"
-            print(f"Downloading Visual Studio Build Tools from "
-                  f"{VS_BOOTSTRAPPER_URL}")
-            download_file(VS_BOOTSTRAPPER_URL, bootstrapper)
-            verify_microsoft_signature(bootstrapper)
-            command = [str(bootstrapper), *adds, *flags]
-            _run_vs_installer(command)
+        print(f"Adding the C++ and Clang tools to {path}")
+        # Only the bootstrapper takes --wait. setup.exe exits with code 87.
+        _run_vs_installer(
+            [str(installer), "modify", "--installPath", str(path),
+             *vs_component_arguments(product), *flags]
+        )
         return
-    _run_vs_installer(command)
+    with tempfile.TemporaryDirectory() as temporary:
+        bootstrapper = Path(temporary) / "vs_BuildTools.exe"
+        print(f"Downloading Visual Studio Build Tools from "
+              f"{VS_BOOTSTRAPPER_URL}")
+        download_file(VS_BOOTSTRAPPER_URL, bootstrapper)
+        verify_microsoft_signature(bootstrapper)
+        _run_vs_installer(
+            [str(bootstrapper),
+             *vs_component_arguments(VS_BUILD_TOOLS_PRODUCT),
+             *flags, "--wait"]
+        )
+
+
+def run_elevated(command: Sequence[str], verb: str = "runas") -> int:
+    """Run a program as administrator, wait, and return its exit code.
+
+    The "runas" verb makes Windows ask for permission; subprocess cannot.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class ShellExecuteInfo(ctypes.Structure):
+        _fields_ = [
+            ("cbSize", wintypes.DWORD),
+            ("fMask", wintypes.ULONG),
+            ("hwnd", wintypes.HWND),
+            ("lpVerb", wintypes.LPCWSTR),
+            ("lpFile", wintypes.LPCWSTR),
+            ("lpParameters", wintypes.LPCWSTR),
+            ("lpDirectory", wintypes.LPCWSTR),
+            ("nShow", ctypes.c_int),
+            ("hInstApp", wintypes.HINSTANCE),
+            ("lpIDList", wintypes.LPVOID),
+            ("lpClass", wintypes.LPCWSTR),
+            ("hkeyClass", wintypes.HKEY),
+            ("dwHotKey", wintypes.DWORD),
+            ("hIcon", wintypes.HANDLE),
+            ("hProcess", wintypes.HANDLE),
+        ]
+
+    see_mask_nocloseprocess = 0x00000040
+    see_mask_noasync = 0x00000100
+    see_mask_flag_no_ui = 0x00000400
+    sw_shownormal = 1
+    wait_timeout = 0x00000102
+    error_cancelled = 1223
+
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    shell32.ShellExecuteExW.argtypes = [ctypes.POINTER(ShellExecuteInfo)]
+    shell32.ShellExecuteExW.restype = wintypes.BOOL
+    kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel32.WaitForSingleObject.restype = wintypes.DWORD
+    kernel32.GetExitCodeProcess.argtypes = [
+        wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD),
+    ]
+    kernel32.GetExitCodeProcess.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+    info = ShellExecuteInfo(
+        cbSize=ctypes.sizeof(ShellExecuteInfo),
+        fMask=(see_mask_nocloseprocess | see_mask_noasync
+               | see_mask_flag_no_ui),
+        lpVerb=verb,
+        lpFile=command[0],
+        lpParameters=subprocess.list2cmdline(command[1:]),
+        nShow=sw_shownormal,
+    )
+    if not shell32.ShellExecuteExW(ctypes.byref(info)):
+        code = ctypes.get_last_error()
+        if code == error_cancelled:
+            raise InstallError(
+                "Windows did not get permission to install the build tools. "
+                "Run setup again and choose Yes when Windows asks."
+            )
+        raise ctypes.WinError(code)
+    if not info.hProcess:
+        raise OSError("Windows returned no process to wait for")
+    try:
+        # A short timeout keeps Ctrl+C working during a long installation.
+        while (
+            kernel32.WaitForSingleObject(info.hProcess, 500) == wait_timeout
+        ):
+            pass
+        exit_code = wintypes.DWORD()
+        if not kernel32.GetExitCodeProcess(
+            info.hProcess, ctypes.byref(exit_code)
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return exit_code.value
+    finally:
+        kernel32.CloseHandle(info.hProcess)
 
 
 def _run_vs_installer(command: list[str]) -> None:
@@ -1041,15 +1143,18 @@ def _run_vs_installer(command: list[str]) -> None:
           "and the download is several gigabytes; this can take a while.")
     print(f"\n> {subprocess.list2cmdline(command)}", flush=True)
     try:
-        result = subprocess.run(command, check=False)
+        # With --passive the installer exits with code 5007 unless it is
+        # elevated from the start; it does not ask for permission itself.
+        code = run_elevated(command)
     except OSError as error:
         raise InstallError(f"Could not start {command[0]}: {error}") from error
-    if result.returncode == 3010:
+    if code == 3010:
         print("Build Tools installed. Windows asks for a restart; setup "
               "continues now.")
-    elif result.returncode:
+    elif code:
         raise InstallError(
-            f"Visual Studio Installer exited with code {result.returncode}"
+            f"Visual Studio Installer exited with code {code}. Its logs are "
+            "the newest dd_*.log files in %TEMP%."
         )
 
 
