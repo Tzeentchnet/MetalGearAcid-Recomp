@@ -18,9 +18,11 @@ sections 1-3, and ISO-path configuration for the launcher. The explicit
 commands below remain authoritative for reproducible validation and release
 evidence.
 
-The parent currently pins `0f47e9d`: runtime `main` with the interpreter
+The parent currently pins `2d3a966`: runtime `main` with
+`sceKernelReleaseWaitThread`, fewer D3D12 readbacks, and a log that keeps its
+last message on an error. Before that it pinned `0f47e9d` (the interpreter
 `CACHE` instruction and default settings when `graphics.ini` or `input.ini` is
-invalid. Before that it pinned `2ead3e3` (policy modules run interpreted when
+invalid), `2ead3e3` (policy modules run interpreted when
 loaded at an unlisted base), `20c15cf` (`efbfc4c` plus a Windows Vulkan build
 fix and an input-config test fix), and `9b45870`, which merged tested fork
 commit `138c2b8` with local runtime work (log file, window mode, data-folder
