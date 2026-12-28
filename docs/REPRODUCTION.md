@@ -18,9 +18,10 @@ sections 1-3, and ISO-path configuration for the launcher. The explicit
 commands below remain authoritative for reproducible validation and release
 evidence.
 
-The parent currently pins `2d3a966`: runtime `main` with
-`sceKernelReleaseWaitThread`, fewer D3D12 readbacks, and a log that keeps its
-last message on an error. Before that it pinned `0f47e9d` (the interpreter
+The parent currently pins `28e7c5a`: runtime `main` with nearest filtering that
+reads the texel under the pixel centre. Before that it pinned `2d3a966`
+(`sceKernelReleaseWaitThread`, fewer D3D12 readbacks, and a log that keeps its
+last message on an error), `0f47e9d` (the interpreter
 `CACHE` instruction and default settings when `graphics.ini` or `input.ini` is
 invalid), `2ead3e3` (policy modules run interpreted when
 loaded at an unlisted base), `20c15cf` (`efbfc4c` plus a Windows Vulkan build
